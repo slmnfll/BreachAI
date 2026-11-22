@@ -1,5 +1,6 @@
 """Champ de recherche local actualisé après une courte pause de saisie."""
 import streamlit as st
+from ui.i18n import t
 
 _component = st.components.v2.component(
     "brechia_live_search",
@@ -14,6 +15,8 @@ _component = st.components.v2.component(
         input.value = component.data.initial || '';
         input.dataset.initialized = 'true';
       }
+      component.parentElement.querySelector('label').textContent = component.data.label;
+      input.placeholder = component.data.placeholder;
       let timer;
       const update = () => {
         clearTimeout(timer);
@@ -25,7 +28,7 @@ _component = st.components.v2.component(
 )
 
 def live_search(key):
-    result = _component(key=key + "_input", data={"initial": st.session_state.get(key, "")},
+    result = _component(key=key + "_input", data={"initial": st.session_state.get(key, ""), "label": t("Rechercher dans les expériences"), "placeholder": t("A 01, réunion, Alice, 2026-11-19…")},
                         default={"query": st.session_state.get(key, "")},
                         on_query_change=lambda: None)
     query = result.query or ""

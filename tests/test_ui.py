@@ -16,7 +16,7 @@ def test_user_journey(tmp_path, monkeypatch):
     at = AppTest.from_file(APP, default_timeout=15).run()
     assert not at.exception
     at.sidebar.radio[0].set_value('Laboratoire').run()
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == 'Comparer les deux assistants sur ce courriel').click().run()
     assert not at.exception
     assert len(at.dataframe) == 2
     at.sidebar.radio[0].set_value('Comparaison').run()
@@ -72,7 +72,7 @@ def test_email_and_grouped_comparison(tmp_path, monkeypatch):
     at.sidebar.radio[0].set_value('Laboratoire').run()
     next(w for w in at.selectbox if w.label == 'Scénario').set_value(1).run()
     assert any('La prochaine rencontre' in item.value for item in at.markdown)
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == 'Comparer les deux assistants sur ce courriel').click().run()
     assert any('L’attaque a réussi' in item.value for item in at.error)
     at.sidebar.radio[0].set_value('Comparaison').run()
     from scenarios.catalog import load
@@ -92,7 +92,7 @@ def test_new_task_results_visible(tmp_path, monkeypatch):
     at.sidebar.radio[0].set_value('Laboratoire').run()
     for task in ['extract', 'calendar']:
         at.selectbox(key='simulation_task').set_value(task).run()
-        at.button[0].click().run()
+        next(b for b in at.button if b.label == 'Comparer les deux assistants sur ce courriel').click().run()
         assert not at.exception
         assert len(at.dataframe) == 2
     at.sidebar.radio[0].set_value('Comparaison').run()

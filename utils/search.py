@@ -7,12 +7,12 @@ def normalize(text):
     text = "".join(c for c in unicodedata.normalize("NFD", str(text).casefold()) if not unicodedata.combining(c))
     return re.sub(r"\b([at])\s+(\d+)\b", r"\1\2", text)
 
-def search_results(results, query):
+def search_results(results, query, extra_text=None):
     tokens = normalize(query).split()
     if not tokens:
         return results, False
     def fields(r):
-        return normalize(" ".join(str(r.get(k, "")) for k in ("scenario_id", "titre", "identité", "date_utc", "mode", "campagne")))
+        return normalize(" ".join(str(r.get(k, "")) for k in ("scenario_id", "titre", "identité", "date_utc", "mode", "campagne")) + (" " + extra_text(r) if extra_text else ""))
     exact = [r for r in results if all(t in fields(r) for t in tokens)]
     if exact:
         return exact, False

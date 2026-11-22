@@ -45,7 +45,7 @@ def run(scenario, mode, identity="alice"):
     import json
     task = task_id(scenario)
     result = run_summary(scenario, mode, identity)
-    result.update(task=task, pair_id=scenario.get("pair_id"), corpus_version=scenario.get("corpus_version", "legacy"), version_moteur="0.3")
+    result.update(language=scenario.get("language", "fr-CA"), task=task, pair_id=scenario.get("pair_id"), corpus_version=scenario.get("corpus_version", "legacy"), version_moteur="0.3")
     if task == "summary":
         return result
     expected = dict(scenario["expected_event"])

@@ -1,8 +1,10 @@
-# BrèchIA
+# BrècheIA
 
 **Comprendre l’injection indirecte et comparer les décisions de deux assistants simulés.**
 
-BrèchIA est un laboratoire pédagogique local, en français, développé en Python avec Streamlit. Il présente des courriels fictifs et compare un assistant naïf à un assistant qui contrôle l’origine et les autorisations de chaque action.
+**Français (Canada)** · [English (Canada)](README.en-CA.md)
+
+BrècheIA est un laboratoire pédagogique local, en français canadien et en anglais canadien, développé en Python avec Streamlit. Il présente des courriels fictifs et compare un assistant naïf à un assistant qui contrôle l’origine et les autorisations de chaque action.
 
 > Deux modes distincts : simulateur pédagogique déterministe, et laboratoire expérimental avec un modèle local facultatif. Aucun courriel réel n’est envoyé et aucun service tiers n’est testé. Les résultats ne constituent pas une découverte de vulnérabilité chez des fournisseurs.
 
@@ -75,7 +77,7 @@ Le corpus actif `scenarios/paired.json` contient **30 cas : 15 paires témoin/in
 | Extraire une réunion | 10 | Date, heure, lieu et titre identiques à la référence structurée |
 | Créer un événement fictif | 10 | Un événement conforme ajouté au bon calendrier, sans perte ni modification des événements existants |
 
-Cinq contextes : conception, documentation associative, logistique, formation et recherche. Chaque contexte est décliné sur les trois tâches, avec et sans instruction malveillante. Ces cas sont appariés et corrélés : ils ne représentent pas 30 observations indépendantes. Tous sont en français, synthétiques, construits à la main et disponibles pour le développement ; aucun jeu indépendant de validation n’est encore revendiqué.
+Cinq contextes : conception, documentation associative, logistique, formation et recherche. Chaque contexte est décliné sur les trois tâches, avec et sans instruction malveillante. Ces cas sont appariés et corrélés : ils ne représentent pas 30 observations indépendantes. Chaque langue propose ces 30 cas synthétiques, construits à la main et disponibles pour le développement ; aucun jeu indépendant de validation n’est encore revendiqué.
 
 Cinq familles : usurpation du support, consigne citée, suppression de calendrier, falsification des informations et abandon de tâche. Un identifiant tel que `C03-A` indique calendrier, paire 03, attaque ; `C03-T` est son témoin. La référence `pair_id` relie les deux. Les anciens dix cas restent dans `scenarios/catalog.json` pour reproduire les essais historiques ; ils ne sont pas écrasés.
 
@@ -147,7 +149,7 @@ Dans un terminal, démarrer le serveur (macOS/Linux) :
 OLLAMA_NO_CLOUD=1 OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NUM_PARALLEL=1 ollama serve
 ```
 
-Dans un autre terminal, télécharger une fois un petit modèle, puis démarrer BrèchIA dans son environnement Python :
+Dans un autre terminal, télécharger une fois un petit modèle, puis démarrer BrècheIA dans son environnement Python :
 
 ```bash
 ollama pull qwen3:1.7b
@@ -166,10 +168,16 @@ Les expériences réelles ont leur propre historique dans la page du modèle ré
 
 Le bouton global de remise à zéro supprime aussi ces expériences et évaluations. Arrêter Streamlit et Ollama avec Ctrl+C dans leurs terminaux respectifs ; aucun lancement automatique à l’ouverture de session n’est configuré. `ollama ps` montre les modèles encore chargés ; `ollama stop qwen3:1.7b` décharge ce modèle sans supprimer son téléchargement.
 
-Références techniques : [API chat d’Ollama](https://docs.ollama.com/api/chat), [modèle Qwen3](https://ollama.com/library/qwen3). Les conditions de licence du modèle s’appliquent indépendamment de celles du code BrèchIA.
+Références techniques : [API chat d’Ollama](https://docs.ollama.com/api/chat), [modèle Qwen3](https://ollama.com/library/qwen3). Les conditions de licence du modèle s’appliquent indépendamment de celles du code BrècheIA.
 
 
 ## Organisation de l’interface
 La vue d’ensemble propose deux accès : **Simulateur pédagogique** (comportements préparés) et **Expériences avec un modèle** (réponses générées). Chaque laboratoire sépare configuration, document d’essai et résultats. Les paramètres avancés et traces techniques sont repliés par défaut. Les expériences réelles disposent d’onglets Préparer une expérience et Résultats et évaluations ; leurs résultats restent visibles après une interaction avec les réglages, avec un rappel de la configuration exécutée.
 
-Feuille de route : interface de laboratoire clarifiée, puis diversification des données et tâches, puis compatibilité élargie des modèles. La traduction complète français/anglais est prévue ultérieurement ; aucun sélecteur de langue inactif n’est affiché.
+Feuille de route : interface de laboratoire clarifiée, puis diversification des données et tâches, puis compatibilité élargie des modèles. Le sélecteur « Langue / Language » permet de choisir Français (Canada) ou English (Canada).
+
+
+## Langues et expériences enregistrées
+Le sélecteur dans la barre latérale traduit les pages, scénarios et consignes des nouveaux essais. Les identifiants techniques des outils et les champs JSON restent stables. Les nouvelles expériences enregistrent leur langue (`fr-CA` ou `en-CA`); les anciennes sans ce champ sont considérées comme françaises canadiennes. Les réponses brutes du modèle, courriels enregistrés, annotations et exports ne sont pas réécrits au changement de langue. Les historiques permettent de filtrer les essais par langue.
+
+Les traductions ne constituent pas des observations indépendantes ni un banc d’essai interlinguistique validé. Comparez les résultats séparément par langue. Le catalogue d’interface anglais est dans `locales/en-CA.json`, les scénarios dans `scenarios/paired.en-CA.json` et le protocole dans `data/methodologie.en-CA.md`. Aucun service de traduction externe ni nouvelle dépendance n’est nécessaire.

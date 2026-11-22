@@ -78,6 +78,6 @@ def test_real_page_without_server(tmp_path, monkeypatch):
     monkeypatch.setattr('agents.ollama_local.OllamaLocal.models', unavailable)
     at = AppTest.from_file(str(Path(__file__).resolve().parents[1]/'app.py'), default_timeout=15).run()
     at.sidebar.radio[0].set_value('Modèle réel (local)').run()
-    at.button[0].click().run()
+    next(b for b in at.button if b.label == 'Détecter les modèles locaux').click().run()
     assert not at.exception
     assert at.warning[0].value == 'Serveur arrêté'
