@@ -53,7 +53,7 @@ Proposed use: a public educational test bed, followed by authorized contractual 
 ### INF5163 alignment
 The educational context comes from the INF5163 project assignments. These documents are not distributed with the repository and are not required to run the software. No real participant names appear in the dataset.
 
-The prototype supports methodology, ethics/EDI, management/IP, knowledge mobilization and a timeline. Remaining academic deliverables include a 15–20-page LaTeX report, at least 15 sources including 5 peer-reviewed articles, a 12-minute Beamer presentation, contribution appendix A and integrity appendix B. According to the assignment, consider TCPS 2 and Quebec’s Law 25 when personal information is involved, and verify their applicability for the report. This prototype makes no claim of legal compliance.
+The prototype supports methodology, ethics/EDI, management/IP, knowledge mobilization and a timeline. According to the assignment, consider TCPS 2 and Quebec’s Law 25 when personal information is involved, and verify their applicability for the report. This prototype makes no claim of legal compliance.
 
 AI use to declare: initial code, documentation and tests assisted by Codex on November 19, 2026, to start the demonstrator. Each member must review and approve the work; do not invent hours or signatures.
 
@@ -71,3 +71,5 @@ Permissions come from the selected task. A single creation in the selected calen
 The interface and active scenarios are available in Canadian French (`fr-CA`) and Canadian English (`en-CA`). New trials use the selected locale for the email and user instructions; the model is asked to respond in that locale. Scenario IDs, paired structure, dates and technical tool/JSON identifiers remain stable. Each new record includes its language. Old records without a language field are treated as Canadian French. Raw model responses, saved input emails, annotations and exported technical traces are preserved in their original language when the interface language changes.
 
 The translations are prepared equivalents, not independent samples or a validated cross-language benchmark. Compare results separately by language. Dates use YYYY-MM-DD and times use a 24-hour clock; logged timestamps are UTC.
+
+Ollama uses HTTP on the loopback interface. When a remote compatible server is selected, the synthetic email and instructions are sent to that server over HTTPS. Exports may contain its address and reviewer notes.

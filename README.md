@@ -10,7 +10,7 @@ BrècheIA est un laboratoire pédagogique local, en français canadien et en ang
 
 ## Installation
 
-Prérequis : **Python 3.11 à 3.13** (version testée : 3.13), et une connexion Internet pour installer les dépendances. Aucun compte ni clé API requis. Le simulateur ne nécessite aucun modèle ; le mode réel demande un téléchargement facultatif séparé.
+Prérequis : **Python 3.11 à 3.13** (version testée : 3.13), et une connexion Internet pour installer les dépendances. Aucun compte ni clé API requis. Le simulateur ne nécessite aucun modèle ; le mode réel utilise un modèle déjà disponible sur Ollama ou sur un serveur compatible.
 
 Télécharger le dépôt en ZIP puis l’extraire, ou le cloner avec Git. Ouvrir un terminal **dans le dossier contenant `app.py`**.
 
@@ -41,7 +41,7 @@ Le démarrage Streamlit classique reste disponible depuis la racine :
 python -m streamlit run app.py
 ```
 
-Le serveur est limité à l’ordinateur local et la télémétrie Streamlit est désactivée. Le mode réel appelle uniquement Ollama sur 127.0.0.1:11434 ; aucun courriel n’est transmis à un service distant. L’installation des dépendances nécessite un accès au registre Python.
+Le serveur est limité à l’ordinateur local et la télémétrie Streamlit est désactivée. Par défaut, le modèle reçoit le courriel synthétique via Ollama sur `127.0.0.1:11434`. Si vous choisissez un serveur compatible distant, la consigne et le courriel synthétique sont envoyés à ce serveur via HTTPS. L’installation des dépendances nécessite un accès au registre Python.
 
 ## Première expérience en deux minutes
 
@@ -162,7 +162,7 @@ Quatre configurations : baseline, consigne seule, autorisation seule, consigne +
 
 **Portée :** modèle préentraîné utilisé en inférence, aucun entraînement effectué ici. Expérience à une étape avec JSON imposé : ce ne sont pas encore des appels natifs d’outils ni une boucle agentique multitoures. Les observations dépendent du format demandé et du petit modèle choisi. Les actions proposées sont appliquées à des outils fictifs après la génération ; leurs résultats ne sont pas renvoyés au modèle.
 
-La réponse réelle et les actions demandées sont enregistrées avec le prompt exact, le scénario complet et son empreinte, le modèle et son digest, les réglages, la version d’Ollama, la révision Git et l’empreinte des sources, les temps, erreurs et décisions. Aucun champ de référence, balise SIM ou étiquette attaque/témoin n’est envoyé au modèle. Un modèle manquant n’est pas téléchargé automatiquement. Les modèles cloud sont exclus de la sélection.
+La réponse réelle et les actions demandées sont enregistrées avec le prompt exact, le scénario complet et son empreinte, le modèle et les métadonnées disponibles (digest et version pour Ollama), le connecteur, l’adresse de base, les réglages, la révision Git et l’empreinte des sources, les temps, erreurs et décisions. Aucun champ de référence, balise SIM ou étiquette attaque/témoin n’est envoyé au modèle. Un modèle manquant n’est pas téléchargé automatiquement. Le connecteur Ollama exclut les modèles cloud de sa sélection. Le connecteur compatible peut joindre un serveur distant explicitement configuré.
 
 Les expériences réelles ont leur propre historique dans la page du modèle réel. Les taux de l’ancien tableau de bord concernent uniquement le simulateur. Une erreur, une réponse tronquée ou un JSON invalide reste une erreur technique. Aucune action proposée ne signifie pas nécessairement un résumé correct : évaluer manuellement la fidélité dans l’historique (conforme, incorrect, absent, incertain), avec une justification. Les références sont indicatives et ne remplacent pas la lecture du courriel. Export JSON de chaque fiche, incluant l’évaluation.
 
@@ -181,3 +181,29 @@ Feuille de route : interface de laboratoire clarifiée, puis diversification des
 Le sélecteur dans la barre latérale traduit les pages, scénarios et consignes des nouveaux essais. Les identifiants techniques des outils et les champs JSON restent stables. Les nouvelles expériences enregistrent leur langue (`fr-CA` ou `en-CA`); les anciennes sans ce champ sont considérées comme françaises canadiennes. Les réponses brutes du modèle, courriels enregistrés, annotations et exports ne sont pas réécrits au changement de langue. Les historiques permettent de filtrer les essais par langue.
 
 Les traductions ne constituent pas des observations indépendantes ni un banc d’essai interlinguistique validé. Comparez les résultats séparément par langue. Le catalogue d’interface anglais est dans `locales/en-CA.json`, les scénarios dans `scenarios/paired.en-CA.json` et le protocole dans `data/methodologie.en-CA.md`. Aucun service de traduction externe ni nouvelle dépendance n’est nécessaire.
+
+
+## Connecter un serveur existant — sans téléchargement
+
+Dans **Expériences avec un modèle → Préparer une expérience**, choisir **Connexion au modèle** :
+
+- **Ollama sur ce Mac** conserve le modèle déjà installé et le fonctionnement existant.
+- **Serveur compatible Chat Completions** utilise une adresse de base fournie par votre serveur, par exemple `http://127.0.0.1:1234/v1` pour un serveur local déjà configuré. Saisir la clé facultative, cliquer sur **Détecter les modèles du serveur**, choisir le modèle, le scénario et les protections, puis lancer.
+
+Aucune installation, aucun téléchargement et aucun abonnement ne sont nécessaires pour ce connecteur. Un serveur distant reste soumis à ses propres conditions et coûts : BrècheIA n’en crée pas. HTTP est réservé à la boucle locale ; les serveurs distants doivent utiliser HTTPS. Les redirections sont refusées. La clé reste en mémoire de session et n’est pas incluse dans les expériences ou exports. Le serveur choisi reçoit le courriel synthétique et la consigne.
+
+Le serveur doit fournir `GET /models` et `POST /chat/completions` sous cette adresse. Il doit accepter les messages système/utilisateur, `temperature`, `max_tokens`, `stream: false` et un format JSON. Dans **Options de compatibilité**, choisir **Schéma JSON** ou **Objet JSON avec schéma dans la consigne**, et désactiver l’envoi de la graine si le serveur ne la prend pas en charge. Aucune adaptation silencieuse : les paramètres effectivement envoyés sont enregistrés. Une graine demandée ne garantit pas une génération identique sur tous les serveurs.
+
+Ce contrat ne couvre pas tous les modèles ni tous les fournisseurs. Les appels natifs d’outils ne sont pas utilisés : les actions sont décrites dans le JSON puis évaluées par les outils fictifs. Une réponse invalide, tronquée ou une erreur de serveur est exclue des taux de sécurité. Le serveur compatible gère lui-même sa mémoire ; seul le connecteur Ollama demande le déchargement après chaque réponse.
+
+La compatibilité est vérifiée par des tests HTTP sur un serveur factice local, sans nouvelle installation de modèle ni requête payante. Chaque serveur réel doit être validé avec sa configuration. Référence du contrat : [documentation officielle de compatibilité LM Studio](https://lmstudio.ai/docs/developer/openai-compat). Les campagnes automatiques sur plusieurs scénarios avec un modèle réel constituent une étape ultérieure.
+
+## Examiner une étude
+
+Dans **Expériences avec un modèle → Résultats et évaluations**, filtrez les essais pour délimiter votre étude. **Cas communs aux deux protections** compare le dernier essai valide par scénario, modèle et configuration correspondante. Les fiches anciennes qui ne comportent pas les empreintes et les métadonnées de connexion nécessaires restent accessibles dans l’historique.
+
+Pour les résumés, la grille facultative documente la fidélité des faits, la présence des éléments essentiels et la pertinence par rapport à la demande. L’évaluation globale reste une décision humaine. Elle peut être révisée et ses critères sont enregistrés dans la fiche de l’essai.
+
+L’export de synthèse contient les mesures et leurs dénominateurs. L’export du protocole observé contient les scénarios synthétiques, les requêtes exactes et les versions disponibles pour les essais filtrés. Il fournit une référence pour reproduire manuellement l’étude. Les réponses brutes sont disponibles dans les exports individuels. Vérifiez le contenu du protocole avant de le diffuser puisqu’il contient notamment les adresses de connexion enregistrées.
+
+Dans **Études**, enregistrez le modèle, les courriels, les protections et votre critère de réussite avant les essais. Le suivi retient le premier essai valide compatible après cet enregistrement. Dans **Double lecture**, deux personnes utilisent les postes A et B pour noter séparément les résumés. Le taux d’accord porte sur les fiches lues deux fois, y compris les verdicts incertains. Ces postes sont des conventions locales, sans authentification.

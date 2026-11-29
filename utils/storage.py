@@ -28,8 +28,10 @@ def history():
 
 
 def reset_history():
-    """Efface uniquement les expériences, dans une transaction SQLite."""
+    """Efface les expériences et les protocoles enregistrés dans la même transaction."""
     with connect() as db:
         db.execute("DELETE FROM runs")
         if db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='experiments'").fetchone():
             db.execute("DELETE FROM experiments")
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='studies'").fetchone():
+            db.execute("DELETE FROM studies")

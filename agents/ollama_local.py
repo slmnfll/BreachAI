@@ -35,5 +35,14 @@ class OllamaLocal:
         return [m for m in self.request("/api/tags", timeout=5).get("models", [])
                 if not m.get("remote_host") and not m.get("remote_model") and "cloud" not in m.get("name", "").lower()]
 
+    def prepare_request(self, request):
+        return request
+
+    def connection_info(self):
+        return {"backend": "ollama", "base_url": "http://127.0.0.1:11434", "output_mode": "json_schema", "seed_requested": True}
+
+    def metadata(self):
+        return self.request("/api/version", timeout=5)
+
     def chat(self, payload):
         return self.request("/api/chat", payload)

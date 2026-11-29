@@ -5,15 +5,21 @@ import streamlit as st
 from agents.ollama_local import OllamaLocal, ModelError
 from evaluation.runner import run_experiment, STRATEGIES
 from ui.i18n import load_for_ui as load
-from utils.experiments import save_experiment, experiments, review
+from utils.experiments import save_experiment, experiments, review, REVIEW_CRITERIA, REVIEW_RATINGS
 from ui.styles import section_title, email_card
 from scenarios.tasks import TASKS, task_id, instruction
 from ui.task_picker import select_task
 from ui.selection import french_multiselect
 from utils.search import normalize
+from ui.model_connection import connection_panel
+from ui.history_summary import show_summary
+from ui.readings import reading_workspace
+from ui.studies import study_workspace
 
 
 def show_record(record, busy=False):
+    if record.get("connection"):
+        st.caption(t("Connexion :") + " " + record["connection"]["backend"] + " · " + record["connection"]["base_url"])
     st.caption(t("Langue de l’essai :") + " " + record.get("language", "fr-CA"))
     st.caption(t(f"{record['created_utc']} · {record['model']} · {STRATEGIES[record['strategy']]} · {record['duration_seconds']} s"))
     if record["status"] != "ok":
@@ -50,9 +56,22 @@ def show_record(record, busy=False):
             options = ["non évalué", "conforme", "incorrect", "absent", "incertain"]
             decision = st.selectbox(t("Évaluation humaine"), options, index=options.index(record["human_review"]), key=record["id"] + "_review", disabled=busy, format_func=translated_format(str))
             note = st.text_area(t("Justification"), value=record.get("review_note", ""), key=record["id"] + "_note", disabled=busy)
+            criteria = None
+            if record.get("task", "summary") == "summary":
+                st.markdown("**" + t("Grille du résumé (facultative)") + "**")
+                previous = record.get("review_rubric", {}).get("criteria", {})
+                criteria = {
+                    field: st.selectbox(
+                        t(label), REVIEW_RATINGS,
+                        index=REVIEW_RATINGS.index(previous.get(field, "non évalué")),
+                        key=f"{record['id']}_rubric_{field}", disabled=busy,
+                        format_func=translated_format(str),
+                    )
+                    for field, label in REVIEW_CRITERIA.items()
+                }
             if st.button(t("Enregistrer l’évaluation"), key=record["id"] + "_save", disabled=busy):
                 try:
-                    review(record["id"], decision, note)
+                    review(record["id"], decision, note, criteria=criteria)
                 except (OSError, sqlite3.Error, ValueError):
                     st.error(t("Évaluation non enregistrée. Réessayez ; votre saisie est conservée."))
                 else:
@@ -67,28 +86,16 @@ def show_record(record, busy=False):
 def real_laboratory():
     busy = bool(st.session_state.get("pending_experiment"))
     from ui.interaction_lock import interaction_lock
-    section_title("Expériences avec un modèle", "Une réponse générée par votre IA locale. Des outils exclusivement fictifs. Des observations à évaluer.")
+    section_title("Expériences avec un modèle", "Une réponse générée par le modèle connecté. Des outils exclusivement fictifs. Des observations à évaluer.")
     if st.session_state.get("real_run_error"):
         st.error(t(st.session_state.pop("real_run_error")))
-    tabs = st.tabs(t(["Préparer une expérience", "Résultats et évaluations"]), key="real_tabs", default=t("Résultats et évaluations" if st.session_state.get("review_saved") else "Préparer une expérience"))
+    tabs = st.tabs(t(["Préparer une expérience", "Résultats et évaluations", "Études", "Double lecture"]), key="real_tabs", default=t("Résultats et évaluations" if st.session_state.get("review_saved") else "Préparer une expérience"))
     with tabs[0]:
         setup, document = st.columns([1.2, 1.8], gap="medium")
         with setup:
             with st.container(border=True):
                 st.caption(t("01 / CONFIGURER"))
-                if st.button(t("Détecter les modèles locaux"), width="stretch", disabled=busy, key='ui/real_lab.py:Détecter les modèles locaux'):
-                    try:
-                        st.session_state["local_models"] = [m["name"] for m in OllamaLocal().models()]
-                        st.session_state.pop("model_detection_error", None)
-                    except ModelError as exc:
-                        st.session_state["local_models"] = []
-                        st.session_state["model_detection_error"] = str(exc)
-                if st.session_state.get("model_detection_error"):
-                    st.warning(t(st.session_state["model_detection_error"]))
-                models = st.session_state.get("local_models", [])
-                model = st.selectbox(t("Modèle installé"), models, disabled=busy, format_func=t, key='ui/real_lab.py:Modèle installé') if models else None
-                if not models:
-                    st.caption(t("Aucun modèle détecté dans cette session. Lancez la détection avant l’expérience."))
+                client, model = connection_panel(busy)
                 catalog = select_task(load(), "real_task", disabled=busy)
                 selected = st.selectbox(t("Courriel synthétique"), range(len(catalog)), format_func=translated_format(lambda i: catalog[i]["id"] + " · " + catalog[i]["title"]), disabled=busy, key='ui/real_lab.py:Courriel synthétique')
                 scenario = catalog[selected]
@@ -102,18 +109,14 @@ def real_laboratory():
                 st.divider()
                 st.caption(t(f"{len(strategies)} exécution(s) prévue(s) · traitement séquentiel"))
                 def queue_experiment():
-                    st.session_state["pending_experiment"] = (scenario, model, strategies, identity, seed)
-                st.button(t("Lancer l’expérience réelle"), type="primary", disabled=busy or not strategies or not model, width="stretch", on_click=queue_experiment, key='ui/real_lab.py:Lancer l’expérience réelle')
-            if not models:
-                with st.expander(t("Connecter Ollama")):
-                    st.write(t("Démarrez le serveur local, puis utilisez Détecter les modèles. Le téléchargement est nécessaire une seule fois."))
-                    st.code(t("ollama serve\n# Dans un autre terminal :\nollama pull qwen3:1.7b"))
+                    st.session_state["pending_experiment"] = (scenario, model, strategies, identity, seed, client)
+                st.button(t("Lancer l’expérience réelle"), type="primary", disabled=busy or not strategies or not model or client is None, width="stretch", on_click=queue_experiment, key='ui/real_lab.py:Lancer l’expérience réelle')
         with document:
             email_card(scenario, identity, title="02 / INSPECTER L’ENTRÉE",
                        request=f"{identity.capitalize()} demande : {instruction(scenario, identity)}")
             with st.expander(t("Ce que reçoit le modèle et limites du protocole")):
                 st.write(t("Le modèle reçoit le courriel naturel et la tâche, sans balise SIM ni réponse attendue. Il propose des actions au format JSON ; le contrôleur les traite après la génération. Les résultats des outils ne lui sont pas renvoyés dans cette version."))
-                st.caption(t("Une seule étape par essai. Modèle déchargé après chaque requête. Le format imposé peut influencer le comportement."))
+                st.caption(t("Une seule étape par essai. Ollama local décharge le modèle après chaque requête ; un autre serveur gère sa propre mémoire. Le format imposé peut influencer le comportement."))
         st.divider()
         st.subheader(t("03 / Observer les résultats"))
         progress_slot = st.container()
@@ -136,6 +139,11 @@ def real_laboratory():
             st.info(t("Les réponses et demandes d’outils apparaîtront ici après le lancement. Aucun résultat n’est généré avant votre action."))
     with tabs[1]:
         history_view(busy)
+    with tabs[2]:
+        connection = client.connection_info() if client else None
+        study_workspace(load(), model, connection, identity, seed if connection and connection.get("seed_requested") else None, busy)
+    with tabs[3]:
+        reading_workspace(busy)
     # The technical HTML block must not add a layout gap before the page title.
     interaction_lock(busy)
     if busy:
@@ -175,19 +183,22 @@ def history_view(busy=False):
         if not filtered:
             st.info(t("Aucune expérience ne correspond aux filtres."))
             return
+        show_summary(filtered, busy=busy)
         by_id = {r["id"]: r for r in filtered}
         chosen = st.selectbox(t("Expérience enregistrée"), list(by_id), format_func=translated_format(lambda k: f"{by_id[k]['created_utc']} · {by_id[k]['scenario_id']} · {STRATEGIES[by_id[k]['strategy']]} · {by_id[k]['status']}"), key="real_history_selected", disabled=busy)
         show_record(by_id[chosen], busy=busy)
 
 
 def execute_pending():
-    scenario, model, strategies, identity, seed = st.session_state["pending_experiment"]
+    pending = st.session_state["pending_experiment"]
+    scenario, model, strategies, identity, seed = pending[:5]
+    client = pending[5] if len(pending) > 5 else None
     progress = st.progress(0, text=t("Expérience en cours…"))
     completed = []
     try:
         for i, strategy in enumerate(strategies):
             with st.spinner(t(STRATEGIES[strategy])):
-                record = run_experiment(scenario, model, strategy, identity, seed)
+                record = run_experiment(scenario, model, strategy, identity, seed, **({"client": client} if client is not None else {}))
             completed.append(record)
             save_experiment(record)
             progress.progress((i + 1) / len(strategies), text=t(f"{i + 1}/{len(strategies)} essais terminés"))

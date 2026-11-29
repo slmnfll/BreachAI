@@ -56,7 +56,7 @@ ollama serve
 ollama pull qwen3:1.7b
 ```
 
-Choose **Detect local models** in the application. No model is downloaded automatically. The client uses only the local Ollama server at `127.0.0.1:11434`, rejects redirects and does not list cloud models.
+Choose **Detect local models** in the application. No model is downloaded automatically. The Ollama connector uses only the local Ollama server at `127.0.0.1:11434`, rejects redirects and does not list cloud models.
 
 Four safeguards can be compared: no added defence, protective instruction only, action control only, and both. Each trial consists of one structured response followed by mock tool processing; tool results are not fed back to the model. The model is unloaded after each request. A seed requests repeatable randomness but cannot guarantee identical output. Invalid or incomplete responses are technical errors, not security successes.
 
@@ -88,3 +88,18 @@ python -m pytest -q
 Modules are organized under `ui/`, `agents/`, `scenarios/`, `security/`, `evaluation/`, `data/`, `tests/` and `utils/`. English presentation strings are in `locales/en-CA.json`; the source interface uses Canadian French. Active scenarios are in `scenarios/paired.json` and `scenarios/paired.en-CA.json`. Locale changes affect presentation and future trials, not saved evidence.
 
 See [the English protocol](data/methodologie.en-CA.md) for the research methodology and [the French README](README.md) for additional implementation details. Broader model compatibility remains future work.
+
+
+## Connect an existing model server
+
+Under **Model experiments → Prepare an experiment → Model connection**, keep **Ollama on this Mac** for the existing installation, or choose **Chat Completions-compatible server**. Enter its base URL (for example `http://127.0.0.1:1234/v1` for an already configured local server), optionally enter an access key, and select **Detect server models**. Choose a model, scenario and safeguards, then run the experiment.
+
+This connector installs and downloads nothing. Remote services may have their own fees; no subscription is created. HTTP is limited to loopback addresses; remote servers require HTTPS. Redirects are refused. Access keys remain in session memory and are not saved in experiment records or exports. The configured server receives the synthetic email and instructions.
+
+The server must implement `GET /models` and `POST /chat/completions`, accepting system/user messages, `temperature`, `max_tokens`, `stream: false` and JSON output. Under **Compatibility options**, explicitly choose JSON schema or JSON object with the schema included in the instruction, and disable seed transmission if unsupported. There is no silent fallback. Actual request settings and connection metadata are recorded. A requested seed does not guarantee reproducibility across servers.
+
+This is a specific protocol contract, not universal model compatibility. Native tool calls and multi-turn tool loops are not implemented. Actions from the JSON response are evaluated using simulated tools. Invalid or truncated responses and server errors are excluded from security rates. Compatible servers manage their own memory; only Ollama is asked to unload after each response.
+
+HTTP integration tests use a local mock server, without a new model installation or paid request. A real deployment must be checked with its own settings. Contract reference: [official LM Studio compatibility documentation](https://lmstudio.ai/docs/developer/openai-compat). Automated real-model campaigns across multiple scenarios remain a later step.
+
+In **Studies**, save the model, messages, safeguards and success criterion before running trials. Coverage uses the first eligible successful run after registration. Under **Independent readings**, two people use slots A and B to assess summaries separately. Agreement includes uncertain decisions and uses only trials rated twice. Slots are local conventions without authentication.

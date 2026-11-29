@@ -8,12 +8,12 @@ def header():
     st.html(t("""<style>
     .block-container {max-width:1320px;padding-top:4.5rem;padding-bottom:3rem;}
     h1,h2,h3 {letter-spacing:-.025em;} h2 {font-size:1.85rem;} h3 {font-size:1.15rem;}
-    [data-testid="stMetric"] {background:white;border:1px solid #d8e4eb;border-radius:10px;padding:14px 18px;}
+    [data-testid="stMetric"] {background:white;border:1px solid #d5e1ed;border-radius:10px;padding:14px 18px;}
     [data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;}
-    [data-testid="stSidebar"] {border-right:1px solid #d8e4eb;}
+    [data-testid="stSidebar"] {border-right:1px solid #d5e1ed;}
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:0;}
     .st-key-sidebar_brand {padding-bottom:20px;gap:16px !important;}
-    .st-key-sidebar_navigation {border-top:1px solid #bdcdd5;border-bottom:1px solid #bdcdd5;padding:20px 0;}
+    .st-key-sidebar_navigation {border-top:1px solid #bdcde0;border-bottom:1px solid #bdcde0;padding:20px 0;}
     .st-key-sidebar_footer {padding-top:20px;}
     /* Neutralise la marge négative de Streamlit : le bloc doit inclure toute la hauteur du texte. */
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"] {margin-bottom:0 !important;}
@@ -23,12 +23,12 @@ def header():
     .st-key-sidebar_navigation [role="radiogroup"] {margin:0;padding:0;}
     .st-key-sidebar_navigation [role="radiogroup"] {gap:6px;}
     .st-key-sidebar_navigation label {margin:0 !important;}
-    .st-key-lab_top {border-bottom:1px solid #ccdce6;padding-bottom:16px;margin-bottom:8px;}
+    .st-key-lab_top {border-bottom:1px solid #c8d6e6;padding-bottom:16px;margin-bottom:8px;}
     .st-key-language_switch, .st-key-language_switch [data-testid="stHorizontalBlock"] {gap:6px;flex-wrap:nowrap;justify-content:flex-end;}
     .st-key-language_switch button, .st-key-language_switch button:hover,
     .st-key-language_switch button:active {background:transparent !important;border:0 !important;box-shadow:none !important;border-radius:0 !important;padding:0 !important;min-height:24px;}
     .st-key-language_switch button p {font-weight:600;color:#586774;}
-    .st-key-language_switch button:focus-visible {outline:2px solid #005f85;outline-offset:3px;}
+    .st-key-language_switch button:focus-visible {outline:2px solid #003969;outline-offset:3px;}
     .language-slash {display:block;text-align:center;color:#8796a0;font-size:14px;line-height:24px;}
 
     [data-testid="stExpander"] {background:#fff;border-radius:10px;}
@@ -39,11 +39,11 @@ def header():
     [class*="st-key-metric_red_"] [data-testid="stMetricValue"] {color:#c33434;}
     [class*="st-key-metric_green_"] [data-testid="stMetricValue"] {color:#22824b;}
     [class*="st-key-metric_yellow_"] [data-testid="stMetricValue"] {color:#a36b00;}
-    .st-key-available_scenarios [data-testid="stMetricValue"] {color:#005f85;}
-    .lab-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #ccdce6;padding:0 0 16px;margin:0 0 24px;font-size:13px;}
-    .lab-name {font-weight:750;letter-spacing:.06em;color:#005f85;}
-    .lab-badge {border:1px solid #bad4df;background:#eaf4f8;border-radius:20px;padding:5px 11px;color:#00516f;}
-    .lab-wordmark {font-size:27px;font-weight:800;letter-spacing:-1px;color:#005f85;padding:8px 0 0;}
+    .st-key-available_scenarios [data-testid="stMetricValue"] {color:#003969;}
+    .lab-bar {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #c8d6e6;padding:0 0 16px;margin:0 0 24px;font-size:13px;}
+    .lab-name {font-weight:750;letter-spacing:.06em;color:#003969;}
+    .lab-badge {border:1px solid #bad4df;background:#eaf1f7;border-radius:20px;padding:5px 11px;color:#00315b;}
+    .lab-wordmark {font-size:27px;font-weight:800;letter-spacing:-1px;color:#003969;padding:8px 0 0;}
     .lab-kicker {font-size:12px;font-weight:650;color:#486677;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
     @media(max-width:640px){.block-container{padding-left:1rem;padding-right:1rem;} .lab-bar{margin-bottom:16px;} h2{font-size:1.5rem;}}
     </style>"""))
@@ -62,7 +62,7 @@ def header():
                       disabled=bool(st.session_state.get("pending_experiment")))
 
     active = "lang_en" if language() == "en-CA" else "lang_fr"
-    st.html(f"<style>.st-key-{active} button p {{color:#005f85 !important;}}</style>")
+    st.html(f"<style>.st-key-{active} button p {{color:#003969 !important;}}</style>")
 
 
 def section_title(title, description):

@@ -205,7 +205,7 @@ def test_busy_keeps_layout_and_disables_controls(tmp_path, monkeypatch):
     assert at.sidebar.radio[0].disabled
     assert any(h.value == 'Expériences avec un modèle' for h in at.header)
     assert any(h.value == '03 / Observer les résultats' for h in at.subheader)
-    assert len(at.tabs) == 2
+    assert len(at.tabs) == 4
     assert any(c.value == '02 / INSPECTER L’ENTRÉE' for c in at.caption)
     for widgets in (at.button, at.selectbox, at.multiselect, at.number_input):
         assert all(w.disabled for w in widgets)

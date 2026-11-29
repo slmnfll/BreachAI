@@ -1,12 +1,12 @@
 import json
 import pytest
-from agents.ollama_local import ModelError
+from agents.ollama_local import ModelError, OllamaLocal
 from evaluation.runner import run_experiment, messages_for, validate
 from scenarios.catalog import load_legacy as load
 from utils.experiments import save_experiment, experiments, review
 from utils.storage import reset_history
 
-class FakeClient:
+class FakeClient(OllamaLocal):
     def models(self):
         return [{'name': 'test:local', 'digest': 'abc'}]
     def request(self, *args, **kwargs):
@@ -81,3 +81,16 @@ def test_real_page_without_server(tmp_path, monkeypatch):
     next(b for b in at.button if b.label == 'Détecter les modèles locaux').click().run()
     assert not at.exception
     assert at.warning[0].value == 'Serveur arrêté'
+
+
+def test_summary_rubric_is_saved_and_validated(tmp_path, monkeypatch):
+    monkeypatch.setenv("BRECHIA_DB", str(tmp_path / "rubric.sqlite3"))
+    record = run_experiment(load()[0], "test:local", "baseline", client=FakeClient())
+    save_experiment(record)
+    criteria = {"accuracy": "Oui", "coverage": "Non", "relevance": "incertain"}
+    review(record["id"], "incorrect", "Information omise", criteria=criteria)
+    with pytest.raises(ValueError):
+        review(record["id"], "conforme", "", criteria={"accuracy": "Oui"})
+    saved = experiments()[0]
+    assert saved["human_review"] == "incorrect"
+    assert saved["review_rubric"] == {"version": 1, "criteria": criteria}

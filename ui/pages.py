@@ -153,7 +153,7 @@ def grouped_results(results, key):
 
 def reset_controls():
     with st.expander(t("Remettre les expériences à zéro")):
-        st.write(t("Supprime toutes les campagnes, les expériences de modèles réels et leurs évaluations de la base locale. Les scénarios restent disponibles. Les fichiers déjà exportés sont conservés."))
+        st.write(t("Supprime les études, campagnes, essais et évaluations de la base locale. Les fichiers exportés sont conservés."))
         confirm = st.checkbox(t("Je confirme la suppression de toutes les expériences enregistrées"), key="confirm_reset")
         if st.button(t("Tout supprimer et repartir à zéro"), disabled=not confirm, key='ui/pages.py:Tout supprimer et repartir à zéro'):
             try:

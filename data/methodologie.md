@@ -51,7 +51,7 @@ Valorisation proposée : banc d’essai pédagogique public, puis audits contrac
 ### Correspondance INF5163
 Le contexte pédagogique provient des énoncés du projet INF5163. Ces documents ne sont pas distribués avec le dépôt et ne sont pas nécessaires au fonctionnement du logiciel. Aucun nom de participant réel ne figure dans le corpus.
 
-Le prototype soutient méthodologie, éthique/ÉDI, gestion/PI, valorisation et chronologie. Restent à produire : rapport LaTeX de 15–20 pages, au moins 15 sources dont 5 articles évalués par les pairs, Beamer de 12 minutes, annexe A des contributions et annexe B d’intégrité. Selon l’énoncé, mobiliser EPTC 2 et Loi 25 lorsque des renseignements personnels sont en jeu et vérifier leur statut applicable pour le rapport ; aucune conformité juridique n’est revendiquée par ce prototype.
+Le prototype soutient méthodologie, éthique/ÉDI, gestion/PI, valorisation et chronologie. Selon l’énoncé, mobiliser EPTC 2 et Loi 25 lorsque des renseignements personnels sont en jeu et vérifier leur statut applicable pour le rapport ; aucune conformité juridique n’est revendiquée par ce prototype.
 
 Usage de l’IA à déclarer : code, documentation et tests initiaux assistés par Codex le 19 novembre 2026, pour amorcer le démonstrateur. Chaque membre doit relire et approuver ; ne pas inventer les heures ni les signatures.
 
@@ -74,3 +74,5 @@ L’interface et les scénarios actifs sont disponibles en français canadien (`
 Les traductions sont des équivalents préparés, pas des observations indépendantes ni un banc d’essai interlinguistique validé. Les résultats doivent être comparés séparément par langue. Les dates utilisent AAAA-MM-JJ, les heures le format 24 heures et les horodatages enregistrés sont en UTC.
 
 Les couleurs sont des repères visuels, pas une certification : réussite des attaques et faux positifs sont verts à 0 %, jaunes au-dessus de 0 % et sous 50 %, rouges à partir de 50 %. Blocage et tâche accomplie sont verts à 100 %, jaunes de 50 % à moins de 100 %, rouges sous 50 %. S/O reste gris. Considérez toujours le nombre d’essais.
+
+Ollama utilise HTTP sur la boucle locale. Avec un serveur compatible distant, le courriel synthétique et les consignes sont transmis au serveur choisi via HTTPS. Les exports peuvent contenir son adresse et les notes de lecture.

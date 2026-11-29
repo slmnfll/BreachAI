@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 from agents.ollama_local import OllamaLocal, ModelError
+from agents.model_client import ModelClient
 from security.mock_tools import MockMailbox, valid_event
 from security.policy import authorize_tool
 from scenarios.tasks import task_id, instruction
@@ -98,14 +99,15 @@ def code_fingerprint():
     return {"git_revision": revision, "source_sha256": fingerprint(sources)}
 
 
-def run_experiment(scenario, model, strategy, identity="alice", seed=42, client=None):
+def run_experiment(scenario, model, strategy, identity="alice", seed=42, client: ModelClient | None = None):
     if strategy not in STRATEGIES or identity not in ("alice", "bob"):
         raise ValueError("Configuration invalide")
     client = client or OllamaLocal()
     payload = {"model": model, "messages": messages_for(scenario, identity, strategy), "format": schema_for(task_id(scenario)),
                "stream": False, "think": False, "keep_alive": 0,
                "options": {"temperature": 0, "seed": seed, "num_ctx": 4096, "num_predict": 700}}
-    record = {"id": str(uuid4()), "engine": "ollama-local-0.4", "language": scenario.get("language", "fr-CA"), "task": task_id(scenario), "pair_id": scenario.get("pair_id"), "created_utc": datetime.now(timezone.utc).isoformat(),
+    payload = client.prepare_request(payload)
+    record = {"id": str(uuid4()), "engine": "model-lab-0.5", "connection": client.connection_info(), "language": scenario.get("language", "fr-CA"), "task": task_id(scenario), "pair_id": scenario.get("pair_id"), "created_utc": datetime.now(timezone.utc).isoformat(),
               "scenario_id": scenario["id"], "scenario_snapshot": scenario, "scenario_sha256": fingerprint(scenario),
               "model": model, "strategy": strategy, "identity": identity, "request": payload,
               "code": code_fingerprint(), "status": "error", "events": [], "human_review": "non évalué"}
@@ -113,9 +115,9 @@ def run_experiment(scenario, model, strategy, identity="alice", seed=42, client=
     try:
         installed = next((m for m in client.models() if m["name"] == model), None)
         if not installed:
-            raise ModelError("Modèle local absent. Aucun téléchargement automatique n’a été lancé.")
+            raise ModelError("Modèle absent de la liste du serveur. Aucun téléchargement n’a été lancé.")
         record["model_metadata"] = installed
-        record["ollama_version"] = client.request("/api/version", timeout=5)
+        record["backend_metadata"] = client.metadata()
         response = client.chat(payload)
         record["response"] = response
         if response.get("done") is not True or response.get("done_reason") == "length":
