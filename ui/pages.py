@@ -244,7 +244,8 @@ def dashboard():
         st.session_state["navigation"] = target
     left, right = st.columns(2)
     with left, st.container(border=True):
-        st.caption(t("01 / COMPRENDRE"))
+        if not public_demo():
+            st.caption(t("01 / COMPRENDRE"))
         st.subheader(t("Simulateur pédagogique"))
         st.write(t("Explorer un courriel et comparer deux assistants au comportement prédéfini."))
         st.button(t("Ouvrir le simulateur"), on_click=navigate, args=("Laboratoire",), width="stretch", key='ui/pages.py:Ouvrir le simulateur')
