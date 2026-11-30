@@ -1,4 +1,7 @@
 from ui.i18n import t, translated_format, language, display_events
+from datetime import datetime, timezone
+from uuid import uuid4
+from ui.deployment import public_demo
 import json
 import sqlite3
 import streamlit as st
@@ -15,6 +18,8 @@ from utils.storage import history, save, reset_history
 
 
 def read_history():
+    if public_demo():
+        return st.session_state.get("demo_history", [])
     try:
         return history()
     except (sqlite3.Error, OSError):
@@ -23,6 +28,11 @@ def read_history():
 
 
 def persist(results):
+    if public_demo():
+        row = {"id": str(uuid4()), "date_utc": datetime.now(timezone.utc).isoformat(), "résultats": results}
+        st.session_state["demo_history"] = [row, *read_history()[:19]]
+        st.success(t("Exécution enregistrée pour cette session."))
+        return row["id"]
     try:
         run_id = save(results)
         st.success(t("Exécution enregistrée dans le journal local."))
@@ -153,11 +163,12 @@ def grouped_results(results, key):
 
 def reset_controls():
     with st.expander(t("Remettre les expériences à zéro")):
-        st.write(t("Supprime les études, campagnes, essais et évaluations de la base locale. Les fichiers exportés sont conservés."))
+        st.write(t("Efface le journal de cette session." if public_demo() else "Supprime les études, campagnes, essais et évaluations de la base locale. Les fichiers exportés sont conservés."))
         confirm = st.checkbox(t("Je confirme la suppression de toutes les expériences enregistrées"), key="confirm_reset")
         if st.button(t("Tout supprimer et repartir à zéro"), disabled=not confirm, key='ui/pages.py:Tout supprimer et repartir à zéro'):
             try:
-                reset_history()
+                if not public_demo():
+                    reset_history()
             except (sqlite3.Error, OSError):
                 st.error(t("Suppression impossible. Les résultats affichés sont conservés."))
                 return
@@ -217,15 +228,17 @@ def dashboard():
     rows = read_history()
     from utils.experiments import experiments
     try:
-        real = experiments()
+        real = [] if public_demo() else experiments()
     except (sqlite3.Error, OSError):
         real = []
         st.warning(t("L’historique des modèles réels n’a pas pu être chargé."))
-    a, b, c = st.columns(3)
+    cols = st.columns(2 if public_demo() else 3)
+    a, b = cols[:2]
     with a, st.container(key="available_scenarios"):
         st.metric(t("Scénarios disponibles"), t(len(catalog)))
     b.metric(t("Campagnes simulées"), t(len(rows)))
-    c.metric(t("Essais avec un modèle"), t(len(real)))
+    if not public_demo():
+        cols[2].metric(t("Essais avec un modèle"), t(len(real)))
     st.subheader(t("Choisir un espace d’expérimentation"))
     def navigate(target):
         st.session_state["navigation"] = target
@@ -235,11 +248,17 @@ def dashboard():
         st.subheader(t("Simulateur pédagogique"))
         st.write(t("Explorer un courriel et comparer deux assistants au comportement prédéfini."))
         st.button(t("Ouvrir le simulateur"), on_click=navigate, args=("Laboratoire",), width="stretch", key='ui/pages.py:Ouvrir le simulateur')
-    with right, st.container(border=True):
-        st.caption(t("02 / OBSERVER"))
-        st.subheader(t("Expériences avec un modèle"))
-        st.write(t("Soumettez le même courriel à une IA locale. Comparez les protections et évaluez la réponse réellement produite."))
-        st.button(t("Préparer une expérience réelle"), on_click=navigate, args=("Modèle réel (local)",), type="primary", width="stretch", key='ui/pages.py:Préparer une expérience réelle')
+    if public_demo():
+        with right, st.container(border=True):
+            st.subheader(t("Campagnes simulées"))
+            st.write(t("Comparez les deux assistants sur plusieurs courriels."))
+            st.button(t("Ouvrir les campagnes"), on_click=navigate, args=("Comparaison",), width="stretch")
+    else:
+        with right, st.container(border=True):
+            st.caption(t("02 / OBSERVER"))
+            st.subheader(t("Expériences avec un modèle"))
+            st.write(t("Soumettez le même courriel à une IA locale. Comparez les protections et évaluez la réponse réellement produite."))
+            st.button(t("Préparer une expérience réelle"), on_click=navigate, args=("Modèle réel (local)",), type="primary", width="stretch", key='ui/pages.py:Préparer une expérience réelle')
     with st.expander(t("Dernière campagne du simulateur"), expanded=False):
         if rows:
             paired_indicators(rows[0]["résultats"])
@@ -252,7 +271,7 @@ def dashboard():
             st.write(t(f"**{latest['scenario_id']} · {latest['model']}**"))
             st.caption(t(f"{latest['created_utc']} · Évaluation humaine : {latest['human_review']}"))
             st.write(t("Terminé" if latest["status"] == "ok" else "Erreur technique enregistrée"))
-    st.caption(t("Les mesures du simulateur et les observations des modèles réels restent séparées. Un résultat sur ce corpus ne garantit pas la sécurité d’un système réel."))
+    st.caption(t("Démo publique · Les 20 dernières exécutions sont conservées dans cette session. Exportez vos résultats avant de recharger ou de fermer la page." if public_demo() else "Les mesures du simulateur et les observations des modèles réels restent séparées. Un résultat sur ce corpus ne garantit pas la sécurité d’un système réel."))
     st.divider()
     reset_controls()
 

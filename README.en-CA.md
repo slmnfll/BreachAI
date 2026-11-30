@@ -4,6 +4,10 @@
 
 BreachIA is a local educational laboratory for studying indirect prompt injection against AI agents. It compares predefined simulated assistants and can evaluate a real local model through Ollama. All emails, identities and tools are synthetic. This is an independent INF5163 teaching project, with no official affiliation with UQO.
 
+## Public demo on Streamlit Community Cloud
+
+Deploy branch `master` with `app.py` as the main file and Python 3.13. Use the default Cloud network settings. No secrets or models are required. Share the app URL with your group. Each session has its own temporary log of the last 20 runs, exportable as JSON. Model experiments and SQLite storage are available in the local edition.
+
 ## Run locally
 
 Requires Python 3.10 or later. From the project folder:
@@ -12,7 +16,7 @@ Requires Python 3.10 or later. From the project folder:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address=127.0.0.1
 ```
 
 On Windows, activate the environment with `.venv\Scripts\activate` instead. Alternatively, `python app.py` launches Streamlit. Open **http://localhost:8501** if the browser does not open automatically. Stop the server with **Ctrl+C**.

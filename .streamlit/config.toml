@@ -4,8 +4,5 @@ backgroundColor = "#fdfdfd"
 secondaryBackgroundColor = "#eaf1f7"
 textColor = "#192c45"
 font = "sans serif"
-[server]
-address = "127.0.0.1"
-port = 8501
 [browser]
 gatherUsageStats = false

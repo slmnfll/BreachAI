@@ -27,7 +27,7 @@ if __name__ == "__main__":
 import streamlit as st
 from ui.i18n import t, translated_format, language
 from ui.styles import header
-from ui.real_lab import real_laboratory
+from ui.deployment import public_demo
 from ui.pages import dashboard, laboratory, comparison, logs, methodology
 
 st.set_page_config(page_title=t("BrècheIA · Laboratoire"), page_icon="🛡️", layout="wide")
@@ -36,9 +36,14 @@ with st.sidebar.container(key="sidebar_brand"):
     st.html('<div class="lab-wordmark">' + t('BrècheIA') + '</div>')
     st.caption(t("Laboratoire de sécurité des agents d’IA"))
 NAV_LABELS = {"Tableau de bord": "Vue d’ensemble", "Laboratoire": "Simulateur pédagogique", "Comparaison": "Campagnes simulées", "Historique et journaux": "Journaux du simulateur", "Méthodologie et éthique": "Protocole et éthique", "Modèle réel (local)": "Expériences avec un modèle"}
+if public_demo():
+    del NAV_LABELS["Modèle réel (local)"]
+
 # Keep the page ID independently of the translated widget labels.
 nav_key = "navigation_" + language()
 current_page = st.session_state.get("navigation", "Tableau de bord")
+if current_page not in NAV_LABELS:
+    current_page = "Tableau de bord"
 if st.session_state.get(nav_key) != current_page:
     st.session_state[nav_key] = current_page
 
@@ -50,5 +55,9 @@ with st.sidebar.container(key="sidebar_navigation"):
 
 with st.sidebar.container(key="sidebar_footer"):
     st.caption(t("Projet pédagogique indépendant · INF5163\n\nAucune affiliation officielle à l’UQO. Aucun service tiers testé."))
-{"Tableau de bord": dashboard, "Laboratoire": laboratory, "Comparaison": comparison,
- "Modèle réel (local)": real_laboratory, "Historique et journaux": logs, "Méthodologie et éthique": methodology}[page]()
+if page == "Modèle réel (local)" and not public_demo():
+    from ui.real_lab import real_laboratory
+    real_laboratory()
+else:
+    {"Tableau de bord": dashboard, "Laboratoire": laboratory, "Comparaison": comparison,
+  "Historique et journaux": logs, "Méthodologie et éthique": methodology}[page]()

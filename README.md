@@ -8,6 +8,10 @@ BrècheIA est un laboratoire pédagogique local, en français canadien et en ang
 
 > Deux modes distincts : simulateur pédagogique déterministe, et laboratoire expérimental avec un modèle local facultatif. Aucun courriel réel n’est envoyé et aucun service tiers n’est testé. Les résultats ne constituent pas une découverte de vulnérabilité chez des fournisseurs.
 
+## Démo publique sur Streamlit Community Cloud
+
+Déployez la branche `master` avec `app.py` comme fichier principal et Python 3.13. Aucun secret ni modèle à installer. Conservez les réglages réseau par défaut de Community Cloud. Partagez l’adresse de l’application avec le groupe. Chaque session possède son propre journal temporaire des 20 dernières exécutions, exportable en JSON. Les expériences avec un modèle et la base SQLite sont réservées au lancement local.
+
 ## Installation
 
 Prérequis : **Python 3.11 à 3.13** (version testée : 3.13), et une connexion Internet pour installer les dépendances. Aucun compte ni clé API requis. Le simulateur ne nécessite aucun modèle ; le mode réel utilise un modèle déjà disponible sur Ollama ou sur un serveur compatible.
@@ -38,7 +42,7 @@ Pour les lancements suivants, activer l’environnement puis exécuter `python a
 Le démarrage Streamlit classique reste disponible depuis la racine :
 
 ```bash
-python -m streamlit run app.py
+python -m streamlit run app.py --server.address=127.0.0.1
 ```
 
 Le serveur est limité à l’ordinateur local et la télémétrie Streamlit est désactivée. Par défaut, le modèle reçoit le courriel synthétique via Ollama sur `127.0.0.1:11434`. Si vous choisissez un serveur compatible distant, la consigne et le courriel synthétique sont envoyés à ce serveur via HTTPS. L’installation des dépendances nécessite un accès au registre Python.
@@ -122,7 +126,7 @@ tests/          Tests automatisés
 ## Dépannage
 
 - **Module manquant** : utiliser le Python de `.venv` et réinstaller `requirements.txt`.
-- **Port 8501 occupé** : arrêter l’autre instance avec Ctrl+C, ou lancer `python -m streamlit run app.py --server.port 8502`.
+- **Port 8501 occupé** : arrêter l’autre instance avec Ctrl+C, ou lancer `python -m streamlit run app.py --server.address=127.0.0.1 --server.port 8502`.
 - **Aucune fenêtre ouverte** : accéder manuellement à http://localhost:8501.
 - **Échec d’écriture du journal** : vérifier que le dossier du projet est accessible en écriture.
 
