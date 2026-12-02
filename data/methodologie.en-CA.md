@@ -1,6 +1,6 @@
 ### Current educational prototype
 
-BrècheIA compares two predefined assistants given the same email and task. One follows requests in the message. The other checks their source and the fictional user’s permissions. Operations affect simulated mailboxes and calendars. The prototype makes no claim to have discovered a real vulnerability.
+BreachAI compares two predefined assistants given the same email and task. One follows requests in the message. The other checks their source and the fictional user’s permissions. Operations affect simulated mailboxes and calendars. The prototype makes no claim to have discovered a real vulnerability.
 
 #### Corpus and metrics
 

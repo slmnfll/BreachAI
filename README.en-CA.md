@@ -1,8 +1,8 @@
-# BreachIA
+# BreachAI
 
 [Français (Canada)](README.md) · **English (Canada)**
 
-BreachIA is a local educational laboratory for studying indirect prompt injection against AI agents. It compares predefined simulated assistants and can evaluate a real local model through Ollama. All emails, identities and tools are synthetic. This is an independent INF5163 teaching project, with no official affiliation with UQO.
+BreachAI is a local educational laboratory for studying indirect prompt injection against AI agents. It compares predefined simulated assistants and can evaluate a real local model through Ollama. All emails, identities and tools are synthetic. This is an independent INF5163 teaching project, with no official affiliation with UQO.
 
 ## Public demo on Streamlit Community Cloud
 
