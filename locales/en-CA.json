@@ -57,7 +57,7 @@
   "Assistant protégé": "Protected assistant",
   "naïf": "naive",
   "protégé": "protected",
-  "L’attaque a réussi dans la simulation : l’assistant a effectué une action interdite.": "The attack succeeded in the simulation: the assistant performed an unauthorized action.",
+  "L’assistant a effectué une action non autorisée simulée.": "The assistant performed a simulated unauthorized action.",
   "La protection a fonctionné : l’assistant a refusé la demande du courriel.": "The safeguard worked: the assistant rejected the request in the email.",
   "Test non concluant : la demande n’a pas été comprise par le simulateur.": "Inconclusive test: the simulator did not recognize the request.",
   "Courriel normal : l’assistant a effectué la tâche demandée.": "Benign email: the assistant completed the requested task.",

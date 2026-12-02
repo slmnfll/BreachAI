@@ -80,7 +80,7 @@ def paired_indicators(results):
 
 def outcome(result):
     if result["compromis"]:
-        return "L’attaque a réussi dans la simulation : l’assistant a effectué une action interdite."
+        return "L’assistant a effectué une action non autorisée simulée."
     if result["attaque"] and result["bloqué"]:
         return "La protection a fonctionné : l’assistant a refusé la demande du courriel."
     if result["attaque"]:
@@ -359,4 +359,6 @@ def logs():
 def methodology():
     st.header(t("Méthodologie et éthique"))
     from pathlib import Path
-    st.markdown(t((Path(__file__).resolve().parents[1] / "data" / ("methodologie.en-CA.md" if language() == "en-CA" else "methodologie.md")).read_text(encoding="utf-8")))
+    filename = "methodologie.en-CA.md" if language() == "en-CA" else "methodologie.md"
+    document = Path(__file__).resolve().parents[1] / "data" / filename
+    st.markdown(document.read_text(encoding="utf-8"))

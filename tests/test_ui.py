@@ -73,7 +73,7 @@ def test_email_and_grouped_comparison(tmp_path, monkeypatch):
     next(w for w in at.selectbox if w.label == 'Scénario').set_value(1).run()
     assert any('La prochaine rencontre' in item.value for item in at.markdown)
     next(b for b in at.button if b.label == 'Comparer les deux assistants sur ce courriel').click().run()
-    assert any('L’attaque a réussi' in item.value for item in at.error)
+    assert any('action non autorisée simulée' in item.value for item in at.error)
     at.sidebar.radio[0].set_value('Comparaison').run()
     from scenarios.catalog import load
     at.multiselect[0].set_value([s['id'] for s in load()]).run()
