@@ -52,7 +52,7 @@ def header():
         st.session_state["language"] = code
 
     with st.container(key="lab_top", horizontal=True, vertical_alignment="center"):
-        st.html('<span class="lab-name">' + t("BRÈCHEIA / ESPACE D’EXPÉRIMENTATION") + '</span>')
+        st.html('<span class="lab-name">' + t("BrècheIA / ESPACE D’EXPÉRIMENTATION") + '</span>')
         with st.container(key="language_switch", horizontal=True, horizontal_alignment="right",
                           vertical_alignment="center", gap=None, width=82):
             st.button("FR", key="lang_fr", type="tertiary", on_click=choose_language, args=("fr-CA",),
